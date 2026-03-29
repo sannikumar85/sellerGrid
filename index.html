@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SellerGrid - Review Analytics Dashboard</title>
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --success-color: #10b981;
+            --success-light: #d1fae5;
+            --warning-color: #f59e0b;
+            --warning-light: #fef3c7;
+            --danger-color: #ef4444;
+            --danger-light: #fee2e2;
+            --neutral-color: #6b7280;
+            --neutral-light: #f3f4f6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Layout Container */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-text span {
+            color: var(--primary-color);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 16px;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover {
+            background-color: var(--neutral-light);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background-color: var(--danger-color);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .upgrade-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            color: white;
+        }
+
+        .upgrade-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .upgrade-card p {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 12px;
+        }
+
+        .upgrade-btn {
+            display: inline-block;
+            background: white;
+            color: var(--primary-dark);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+
+        .upgrade-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb-separator {
+            color: var(--border-color);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--neutral-light);
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            gap: 10px;
+            width: 320px;
+        }
+
+        .search-icon {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .search-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+            color: var(--text-primary);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            background: var(--neutral-light);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            background: var(--border-color);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger-color);
+            border-radius: 50%;
+            border: 2px solid var(--card-bg);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px 6px 6px;
+            background: var(--neutral-light);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-profile:hover {
+            background: var(--border-color);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--primary-color), var(--success-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 32px;
+        }
+
+        /* Summary Cards */
+        .summary-section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .summary-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .card-icon.total {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: var(--primary-color);
+        }
+
+        .card-icon.positive {
+            background: var(--success-light);
+            color: var(--success-color);
+        }
+
+        .card-icon.negative {
+            background: var(--danger-light);
+            color: var(--danger-color);
+        }
+
+        .card-icon.neutral {
+            background: var(--warning-light);
+            color: var(--warning-color);
+        }
+
+        .card-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        .card-trend.up {
+            background: var(--success-light);
+            color: var(--success-color);
+        }
+
+        .card-trend.down {
+            background: var(--danger-light);
+            color: var(--danger-color);
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .card-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Charts Grid */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-action-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chart-action-btn:hover,
+        .chart-action-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Sentiment Bar Chart */
+        .sentiment-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sentiment-bar-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sentiment-label {
+            width: 80px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .sentiment-bar-container {
+            flex: 1;
+            height: 32px;
+            background: var(--neutral-light);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sentiment-bar {
+            height: 100%;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            transition: width 0.5s ease;
+        }
+
+        .sentiment-bar.positive {
+            background: linear-gradient(90deg, #34d399, #10b981);
+            width: 65%;
+        }
+
+        .sentiment-bar.negative {
+            background: linear-gradient(90deg, #f87171, #ef4444);
+            width: 20%;
+        }
+
+        .sentiment-bar.neutral {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            width: 15%;
+        }
+
+        .sentiment-value {
+            width: 60px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Platform Chart */
+        .platform-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .platform-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            background: var(--neutral-light);
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .platform-item:hover {
+            background: var(--border-color);
+        }
+
+        .platform-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+        }
+
+        .platform-logo.amazon {
+            background: linear-gradient(135deg, #ff9900, #ffad33);
+        }
+
+        .platform-logo.flipkart {
+            background: linear-gradient(135deg, #2874f0, #5a9cf0);
+        }
+
+        .platform-logo.myntra {
+            background: linear-gradient(135deg, #ff3f6c, #ff6b8a);
+        }
+
+        .platform-logo.meesho {
+            background: linear-gradient(135deg, #570041, #8a0057);
+        }
+
+        .platform-info {
+            flex: 1;
+        }
+
+        .platform-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .platform-reviews {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .platform-bar-container {
+            flex: 1;
+            height: 8px;
+            background: var(--card-bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .platform-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .platform-bar.amazon {
+            background: #ff9900;
+            width: 45%;
+        }
+
+        .platform-bar.flipkart {
+            background: #2874f0;
+            width: 30%;
+        }
+
+        .platform-bar.myntra {
+            background: #ff3f6c;
+            width: 15%;
+        }
+
+        .platform-bar.meesho {
+            background: #570041;
+            width: 10%;
+        }
+
+        .platform-count {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            width: 60px;
+            text-align: right;
+        }
+
+        /* Main Grid - Reviews and Filters */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Reviews Section */
+        .reviews-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .reviews-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .reviews-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .reviews-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .view-all-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .view-all-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .review-card {
+            padding: 20px;
+            background: var(--neutral-light);
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .review-card:hover {
+            border-color: var(--primary-light);
+            background: var(--card-bg);
+            box-shadow: var(--shadow-md);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .review-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .review-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .review-user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .review-user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .review-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .review-platform-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .review-platform-tag.amazon {
+            background: #fff4e0;
+            color: #cc7a00;
+        }
+
+        .review-platform-tag.flipkart {
+            background: #e8f0fe;
+            color: #2874f0;
+        }
+
+        .review-platform-tag.myntra {
+            background: #ffe8ec;
+            color: #ff3f6c;
+        }
+
+        .review-platform-tag.meesho {
+            background: #f3e8f0;
+            color: #570041;
+        }
+
+        .review-rating {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .star {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        .star.empty {
+            color: var(--border-color);
+        }
+
+        .sentiment-tag {
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .sentiment-tag.positive {
+            background: var(--success-light);
+            color: var(--success-color);
+        }
+
+        .sentiment-tag.negative {
+            background: var(--danger-light);
+            color: var(--danger-color);
+        }
+
+        .sentiment-tag.neutral {
+            background: var(--warning-light);
+            color: var(--warning-color);
+        }
+
+        .review-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .review-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .review-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .review-action-btn {
+            padding: 6px 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .review-action-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* Filters & Insights Sidebar */
+        .sidebar-right {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .filter-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            color: var(--text-primary);
+            background: var(--card-bg);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-chip {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--card-bg);
+        }
+
+        .filter-chip:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-chip.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .rating-filter {
+            display: flex;
+            gap: 6px;
+        }
+
+        .rating-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .rating-btn:hover {
+            border-color: var(--warning-color);
+        }
+
+        .rating-btn.active {
+            background: var(--warning-light);
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .apply-filters-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+
+        .apply-filters-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .clear-filters {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .clear-filters a {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .clear-filters a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Insights Card */
+        .insights-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .insights-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .keywords-section {
+            margin-bottom: 20px;
+        }
+
+        .keywords-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .keywords-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .keyword-tag {
+            padding: 6px 12px;
+            background: var(--neutral-light);
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .keyword-tag:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .keyword-tag.hot {
+            background: var(--danger-light);
+            color: var(--danger-color);
+        }
+
+        .keyword-tag.trending {
+            background: var(--success-light);
+            color: var(--success-color);
+        }
+
+        .ai-summary {
+            padding: 16px;
+            background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .ai-summary-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .ai-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .ai-summary-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1400px) {
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-right {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar-right {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 0 16px;
+            }
+
+            .search-box {
+                display: none;
+            }
+
+            .dashboard-content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">SG</div>
+                    <div class="logo-text">Seller<span>Grid</span></div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main Menu</div>
+                    <a href="#" class="nav-item active">
+                        <span class="nav-icon">&#9633;</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">&#9734;</span>
+                        <span>Reviews</span>
+                        <span class="nav-badge">248</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">&#9786;</span>
+                        <span>Sentiment Analysis</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">&#9729;</span>
+                        <span>Platforms</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Configuration</div>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">&#9881;</span>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">&#9993;</span>
+                        <span>Notifications</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">&#9888;</span>
+                        <span>Help Center</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="upgrade-card">
+                    <h4>Upgrade to Pro</h4>
+                    <p>Get advanced analytics and unlimited platforms</p>
+                    <a href="#" class="upgrade-btn">Upgrade Now</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <div>
+                        <h1 class="page-title">Dashboard</h1>
+                        <div class="breadcrumb">
+                            <span>Home</span>
+                            <span class="breadcrumb-separator">/</span>
+                            <span>Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <span class="search-icon">&#128269;</span>
+                    <input type="text" class="search-input" placeholder="Search reviews, platforms...">
+                </div>
+
+                <div class="header-right">
+                    <button class="header-btn">
+                        &#128276;
+                        <span class="notification-dot"></span>
+                    </button>
+                    <button class="header-btn">&#9881;</button>
+                    <div class="user-profile">
+                        <div class="user-avatar">RP</div>
+                        <div class="user-info">
+                            <span class="user-name">Rahul Patel</span>
+                            <span class="user-role">Brand Owner</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Summary Section -->
+                <section class="summary-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Overview</h2>
+                        <div class="date-range">
+                            &#128197; Last 30 Days
+                        </div>
+                    </div>
+
+                    <div class="summary-cards">
+                        <div class="summary-card">
+                            <div class="card-header">
+                                <div class="card-icon total">&#128202;</div>
+                                <span class="card-trend up">&#8593; 12%</span>
+                            </div>
+                            <div class="card-value">12,847</div>
+                            <div class="card-label">Total Reviews</div>
+                            <div class="card-meta">+1,420 from last month</div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="card-header">
+                                <div class="card-icon positive">&#128077;</div>
+                                <span class="card-trend up">&#8593; 8%</span>
+                            </div>
+                            <div class="card-value">8,350</div>
+                            <div class="card-label">Positive Reviews</div>
+                            <div class="card-meta">65% of total reviews</div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="card-header">
+                                <div class="card-icon negative">&#128078;</div>
+                                <span class="card-trend down">&#8595; 3%</span>
+                            </div>
+                            <div class="card-value">2,569</div>
+                            <div class="card-label">Negative Reviews</div>
+                            <div class="card-meta">20% of total reviews</div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="card-header">
+                                <div class="card-icon neutral">&#8660;</div>
+                                <span class="card-trend up">&#8593; 2%</span>
+                            </div>
+                            <div class="card-value">1,928</div>
+                            <div class="card-label">Neutral Reviews</div>
+                            <div class="card-meta">15% of total reviews</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Sentiment Distribution</h3>
+                                <p class="chart-subtitle">Based on AI analysis of review content</p>
+                            </div>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn active">Week</button>
+                                <button class="chart-action-btn">Month</button>
+                                <button class="chart-action-btn">Year</button>
+                            </div>
+                        </div>
+                        <div class="sentiment-chart">
+                            <div class="sentiment-bar-group">
+                                <span class="sentiment-label">Positive</span>
+                                <div class="sentiment-bar-container">
+                                    <div class="sentiment-bar positive">65%</div>
+                                </div>
+                                <span class="sentiment-value">8,350</span>
+                            </div>
+                            <div class="sentiment-bar-group">
+                                <span class="sentiment-label">Negative</span>
+                                <div class="sentiment-bar-container">
+                                    <div class="sentiment-bar negative">20%</div>
+                                </div>
+                                <span class="sentiment-value">2,569</span>
+                            </div>
+                            <div class="sentiment-bar-group">
+                                <span class="sentiment-label">Neutral</span>
+                                <div class="sentiment-bar-container">
+                                    <div class="sentiment-bar neutral">15%</div>
+                                </div>
+                                <span class="sentiment-value">1,928</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Platform-wise Reviews</h3>
+                                <p class="chart-subtitle">Review distribution across marketplaces</p>
+                            </div>
+                            <div class="chart-actions">
+                                <button class="chart-action-btn active">All Time</button>
+                                <button class="chart-action-btn">This Month</button>
+                            </div>
+                        </div>
+                        <div class="platform-chart">
+                            <div class="platform-item">
+                                <div class="platform-logo amazon">A</div>
+                                <div class="platform-info">
+                                    <div class="platform-name">Amazon</div>
+                                    <div class="platform-reviews">45% of reviews</div>
+                                </div>
+                                <div class="platform-bar-container">
+                                    <div class="platform-bar amazon"></div>
+                                </div>
+                                <span class="platform-count">5,781</span>
+                            </div>
+                            <div class="platform-item">
+                                <div class="platform-logo flipkart">F</div>
+                                <div class="platform-info">
+                                    <div class="platform-name">Flipkart</div>
+                                    <div class="platform-reviews">30% of reviews</div>
+                                </div>
+                                <div class="platform-bar-container">
+                                    <div class="platform-bar flipkart"></div>
+                                </div>
+                                <span class="platform-count">3,854</span>
+                            </div>
+                            <div class="platform-item">
+                                <div class="platform-logo myntra">M</div>
+                                <div class="platform-info">
+                                    <div class="platform-name">Myntra</div>
+                                    <div class="platform-reviews">15% of reviews</div>
+                                </div>
+                                <div class="platform-bar-container">
+                                    <div class="platform-bar myntra"></div>
+                                </div>
+                                <span class="platform-count">1,927</span>
+                            </div>
+                            <div class="platform-item">
+                                <div class="platform-logo meesho">Me</div>
+                                <div class="platform-info">
+                                    <div class="platform-name">Meesho</div>
+                                    <div class="platform-reviews">10% of reviews</div>
+                                </div>
+                                <div class="platform-bar-container">
+                                    <div class="platform-bar meesho"></div>
+                                </div>
+                                <span class="platform-count">1,285</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Main Grid - Reviews & Filters -->
+                <div class="main-grid">
+                    <!-- Reviews List -->
+                    <section class="reviews-section">
+                        <div class="reviews-header">
+                            <div>
+                                <h3 class="reviews-title">Recent Reviews</h3>
+                                <p class="reviews-count">Showing 5 of 248 new reviews</p>
+                            </div>
+                            <button class="view-all-btn">
+                                View All &#8594;
+                            </button>
+                        </div>
+
+                        <div class="reviews-list">
+                            <!-- Review 1 -->
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <div class="review-user">
+                                        <div class="review-avatar">AK</div>
+                                        <div class="review-user-info">
+                                            <span class="review-user-name">Anita Kapoor</span>
+                                            <div class="review-meta">
+                                                <span class="review-platform-tag amazon">Amazon</span>
+                                                <div class="review-rating">
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="sentiment-tag positive">Positive</span>
+                                </div>
+                                <p class="review-text">Absolutely love this product! The quality is exceptional and it arrived much faster than expected. The packaging was neat and secure. Will definitely purchase again!</p>
+                                <div class="review-footer">
+                                    <span class="review-date">2 hours ago</span>
+                                    <div class="review-actions">
+                                        <button class="review-action-btn">Reply</button>
+                                        <button class="review-action-btn">Flag</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Review 2 -->
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <div class="review-user">
+                                        <div class="review-avatar">VS</div>
+                                        <div class="review-user-info">
+                                            <span class="review-user-name">Vikram Singh</span>
+                                            <div class="review-meta">
+                                                <span class="review-platform-tag flipkart">Flipkart</span>
+                                                <div class="review-rating">
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="sentiment-tag negative">Negative</span>
+                                </div>
+                                <p class="review-text">Very disappointed with the late delivery. The product was supposed to arrive in 3 days but took almost 2 weeks. Customer support was not helpful at all.</p>
+                                <div class="review-footer">
+                                    <span class="review-date">5 hours ago</span>
+                                    <div class="review-actions">
+                                        <button class="review-action-btn">Reply</button>
+                                        <button class="review-action-btn">Flag</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Review 3 -->
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <div class="review-user">
+                                        <div class="review-avatar">PM</div>
+                                        <div class="review-user-info">
+                                            <span class="review-user-name">Priya Mehta</span>
+                                            <div class="review-meta">
+                                                <span class="review-platform-tag myntra">Myntra</span>
+                                                <div class="review-rating">
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="sentiment-tag neutral">Neutral</span>
+                                </div>
+                                <p class="review-text">The product is decent for the price. Quality is average, not exceptional but not bad either. Delivery was on time. Might consider buying again if there's a discount.</p>
+                                <div class="review-footer">
+                                    <span class="review-date">Yesterday</span>
+                                    <div class="review-actions">
+                                        <button class="review-action-btn">Reply</button>
+                                        <button class="review-action-btn">Flag</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Review 4 -->
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <div class="review-user">
+                                        <div class="review-avatar">RJ</div>
+                                        <div class="review-user-info">
+                                            <span class="review-user-name">Rajesh Joshi</span>
+                                            <div class="review-meta">
+                                                <span class="review-platform-tag meesho">Meesho</span>
+                                                <div class="review-rating">
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="sentiment-tag positive">Positive</span>
+                                </div>
+                                <p class="review-text">Great value for money! The product looks exactly like the pictures. Good quality material and stitching. Highly recommend for budget-conscious buyers.</p>
+                                <div class="review-footer">
+                                    <span class="review-date">2 days ago</span>
+                                    <div class="review-actions">
+                                        <button class="review-action-btn">Reply</button>
+                                        <button class="review-action-btn">Flag</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Review 5 -->
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <div class="review-user">
+                                        <div class="review-avatar">SG</div>
+                                        <div class="review-user-info">
+                                            <span class="review-user-name">Sneha Gupta</span>
+                                            <div class="review-meta">
+                                                <span class="review-platform-tag amazon">Amazon</span>
+                                                <div class="review-rating">
+                                                    <span class="star">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                    <span class="star empty">&#9733;</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="sentiment-tag negative">Negative</span>
+                                </div>
+                                <p class="review-text">Received a damaged product. The box was torn and the item inside was broken. Requested a refund but the process is taking too long. Very frustrating experience!</p>
+                                <div class="review-footer">
+                                    <span class="review-date">3 days ago</span>
+                                    <div class="review-actions">
+                                        <button class="review-action-btn">Reply</button>
+                                        <button class="review-action-btn">Flag</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Filters & Insights Sidebar -->
+                    <aside class="sidebar-right">
+                        <!-- Filters -->
+                        <div class="filter-card">
+                            <h3 class="filter-title">&#128269; Filters</h3>
+
+                            <div class="filter-group">
+                                <label class="filter-label">Platform</label>
+                                <select class="filter-select">
+                                    <option>All Platforms</option>
+                                    <option>Amazon</option>
+                                    <option>Flipkart</option>
+                                    <option>Myntra</option>
+                                    <option>Meesho</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label class="filter-label">Rating</label>
+                                <div class="rating-filter">
+                                    <button class="rating-btn">&#9733; 1</button>
+                                    <button class="rating-btn">&#9733; 2</button>
+                                    <button class="rating-btn">&#9733; 3</button>
+                                    <button class="rating-btn active">&#9733; 4</button>
+                                    <button class="rating-btn">&#9733; 5</button>
+                                </div>
+                            </div>
+
+                            <div class="filter-group">
+                                <label class="filter-label">Sentiment</label>
+                                <div class="filter-chips">
+                                    <span class="filter-chip">All</span>
+                                    <span class="filter-chip active">Positive</span>
+                                    <span class="filter-chip">Negative</span>
+                                    <span class="filter-chip">Neutral</span>
+                                </div>
+                            </div>
+
+                            <div class="filter-group">
+                                <label class="filter-label">Date Range</label>
+                                <select class="filter-select">
+                                    <option>Last 7 Days</option>
+                                    <option selected>Last 30 Days</option>
+                                    <option>Last 90 Days</option>
+                                    <option>Last Year</option>
+                                    <option>All Time</option>
+                                </select>
+                            </div>
+
+                            <button class="apply-filters-btn">Apply Filters</button>
+                            <div class="clear-filters">
+                                <a href="#">Clear all filters</a>
+                            </div>
+                        </div>
+
+                        <!-- Insights -->
+                        <div class="insights-card">
+                            <h3 class="insights-title">&#128161; Insights</h3>
+
+                            <div class="keywords-section">
+                                <p class="keywords-label">Trending Keywords</p>
+                                <div class="keywords-cloud">
+                                    <span class="keyword-tag hot">late delivery</span>
+                                    <span class="keyword-tag trending">good quality</span>
+                                    <span class="keyword-tag">value for money</span>
+                                    <span class="keyword-tag hot">damaged packaging</span>
+                                    <span class="keyword-tag trending">fast shipping</span>
+                                    <span class="keyword-tag">excellent support</span>
+                                    <span class="keyword-tag">wrong size</span>
+                                    <span class="keyword-tag trending">recommend</span>
+                                </div>
+                            </div>
+
+                            <div class="ai-summary">
+                                <div class="ai-summary-header">
+                                    <span class="ai-badge">AI</span>
+                                    Generated Summary
+                                </div>
+                                <p class="ai-summary-text">
+                                    Overall sentiment is <strong>positive (65%)</strong> with customers praising product quality and value. Main concerns include <strong>delivery delays</strong> (mentioned in 18% of negative reviews) and <strong>packaging issues</strong> (12%). Amazon reviews show the highest satisfaction rate at 72%.
+                                </p>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
